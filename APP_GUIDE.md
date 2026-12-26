@@ -1,7 +1,7 @@
 # HIBARRA TYPELAB — Application Guide & Documentation
 
 **Your 365-Day Typing Evolution**  
-*Complete User & Developer Guide (Updated for Advanced Evolution Phase 2)*
+*Complete User & Developer Guide (Updated for Advanced Evolution Phase 3)*
 
 ---
 
@@ -45,7 +45,9 @@ hibarra-typelab/
 │       ├── typing-dna.js     # Typing DNA, Error Intelligence & Spaced Repetition
 │       ├── skill-tree.js     # Phase 2: Interactive Skill Tree & Progression Map
 │       ├── advanced-labs.js  # Phase 2: 7 Advanced Training Labs
-│       └── benchmark.js      # Phase 2: Standardized Benchmark System
+│       ├── benchmark.js      # Phase 2: Standardized Benchmark System
+│       ├── advanced-analytics.js # Phase 3: Advanced Performance Analytics & Forecast
+│       └── data-science.js   # Phase 3: Data Science Corner & Local Statistics
 ├── index.html                # Main entry HTML file
 ├── manifest.json             # PWA web manifest
 ├── sw.js                     # Service Worker for offline caching
@@ -76,6 +78,12 @@ hibarra-typelab/
 
 ### D. Benchmark System (Phase 2)
 - **What it does**: Standardized repeatable tests with controlled conditions, passage comparability, and historical comparison tracking.
+
+### E. Advanced Analytics & Progress Forecast (Phase 3)
+- **What it does**: Separates Gross and Net WPM, tracks keystroke flight times, pause distributions, accuracy trends, and performance stability. Includes a deterministic local progress forecasting model with uncertainty bounds and informative empty states.
+
+### F. Data Science Corner (Phase 3)
+- **What it does**: Provides CSV export for sessions, telemetry, and benchmarks with clean schemas. Computes local statistics (mean, median, standard deviation, distribution buckets, and duration-performance correlation) with safe handling for small datasets.
 
 ---
 

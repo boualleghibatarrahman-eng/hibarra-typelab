@@ -15,6 +15,8 @@ import { renderBaselineAssessment } from './assessment.js';
 import { renderSkillTree } from './skill-tree.js';
 import { renderAdvancedLabs } from './advanced-labs.js';
 import { renderBenchmark } from './benchmark.js';
+import { renderAdvancedAnalytics } from './advanced-analytics.js';
+import { renderDataScienceCorner } from './data-science.js';
 
 class HibarraApp {
   async init() {
@@ -142,6 +144,16 @@ class HibarraApp {
       case 'analytics':
         if (titleEl) titleEl.textContent = 'Analytics & Performance Center';
         await renderAnalytics(container);
+        break;
+
+      case 'advanced-analytics':
+        if (titleEl) titleEl.textContent = 'Advanced Analytics & Forecast';
+        await renderAdvancedAnalytics(container);
+        break;
+
+      case 'data-science':
+        if (titleEl) titleEl.textContent = 'Data Science Corner';
+        await renderDataScienceCorner(container);
         break;
 
       case 'settings':
