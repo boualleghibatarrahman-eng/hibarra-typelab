@@ -1,15 +1,16 @@
 /**
- * HIBARRA TYPELAB — Main Application Entry Point & Router (Phase 2)
+ * HIBARRA TYPELAB — Main Application Entry Point & Router (Phase 3)
  */
 
 import { HibarraDB } from './db.js';
 import { renderDashboard } from './dashboard.js';
 import { renderTextStudio } from './text-studio.js';
 import { renderCodeStudio } from './code-studio.js';
+import { renderDocuments } from './documents.js';
 
 class HibarraApp {
   async init() {
-    console.log('Initializing Hibarra Typelab Phase 2...');
+    console.log('Initializing Hibarra Typelab Phase 3...');
 
     try {
       await HibarraDB.open();
@@ -87,7 +88,7 @@ class HibarraApp {
 
       case 'documents':
         if (titleEl) titleEl.textContent = 'My Documents (Lab C)';
-        this.renderDocumentsPlaceholder(container);
+        await renderDocuments(container);
         break;
 
       case 'touch-academy':
@@ -114,20 +115,6 @@ class HibarraApp {
         window.location.hash = '#dashboard';
         break;
     }
-  }
-
-  renderDocumentsPlaceholder(container) {
-    container.innerHTML = `
-      <div class="card">
-        <h3>My Documents (Lab C)</h3>
-        <p style="color: var(--gray-text); margin-bottom: 20px;">Upload TXT, PDF, or DOCX documents to practice typing your own local files.</p>
-        <div class="empty-state">
-          <h3>No Documents Uploaded Yet</h3>
-          <p>Select a local document to extract text and start practicing.</p>
-          <button class="btn btn-primary">Upload Document</button>
-        </div>
-      </div>
-    `;
   }
 
   renderTouchAcademyPlaceholder(container) {

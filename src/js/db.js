@@ -1,9 +1,9 @@
 /**
- * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences (Updated for Phase 2)
+ * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences (Updated for Phase 3 - Documents)
  */
 
 const DB_NAME = 'HibarraTypelabDB';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 export class HibarraDB {
   static open() {
@@ -44,6 +44,12 @@ export class HibarraDB {
         // Code Exercises store
         if (!db.objectStoreNames.contains('code_exercises')) {
           db.createObjectStore('code_exercises', { keyPath: 'id', autoIncrement: true });
+        }
+
+        // User Documents store (Lab C)
+        if (!db.objectStoreNames.contains('user_documents')) {
+          const docStore = db.createObjectStore('user_documents', { keyPath: 'id', autoIncrement: true });
+          docStore.createIndex('name', 'name', { unique: false });
         }
 
         // Achievements store
@@ -156,6 +162,40 @@ export class HibarraDB {
     });
   }
 
+  // --- User Documents (Lab C) ---
+  static async getUserDocuments() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('user_documents', 'readonly');
+      const store = transaction.objectStore('user_documents');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async addUserDocument(docObj) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('user_documents', 'readwrite');
+      const store = transaction.objectStore('user_documents');
+      const request = store.add(docObj);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async deleteUserDocument(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('user_documents', 'readwrite');
+      const store = transaction.objectStore('user_documents');
+      const request = store.delete(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
   // --- LocalStorage Preferences ---
   static getPreferences() {
     const defaultPrefs = {
@@ -193,7 +233,8 @@ export class HibarraDB {
       preferences: this.getPreferences(),
       sessions: await this.getAllSessions(),
       profile: await this.getProfile(),
-      customTexts: await this.getCustomTexts()
+      customTexts: await this.getCustomTexts(),
+      userDocuments: await this.getUserDocuments()
     };
     return JSON.stringify(exportObj, null, 2);
   }
@@ -223,11 +264,11 @@ export class HibarraDB {
         });
       }
 
-      if (data.customTexts && data.customTexts.length > 0) {
+      if (data.userDocuments && data.userDocuments.length > 0) {
         await new Promise((resolve, reject) => {
-          const tx = db.transaction('custom_texts', 'readwrite');
-          const store = tx.objectStore('custom_texts');
-          data.customTexts.forEach(t => store.put(t));
+          const tx = db.transaction('user_documents', 'readwrite');
+          const store = tx.objectStore('user_documents');
+          data.userDocuments.forEach(d => store.put(d));
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error);
         });
