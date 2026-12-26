@@ -1,7 +1,21 @@
 /**
- * HIBARRA TYPELAB — Core Typing Engine
- * Unicode grapheme-safe comparison, timer accuracy, WPM & accuracy algorithms.
+ * HIBARRA TYPELAB — Core Typing Engine (Upgraded with Telemetry for Phase 1)
  */
+
+// Finger mapping for QWERTY layout
+const FINGER_MAP_QWERTY = {
+  '1': 'Left Pinky', 'q': 'Left Pinky', 'a': 'Left Pinky', 'z': 'Left Pinky',
+  '2': 'Left Ring', 'w': 'Left Ring', 's': 'Left Ring', 'x': 'Left Ring',
+  '3': 'Left Middle', 'e': 'Left Middle', 'd': 'Left Middle', 'c': 'Left Middle',
+  '4': 'Left Index', 'r': 'Left Index', 'f': 'Left Index', 'v': 'Left Index',
+  '5': 'Left Index', 't': 'Left Index', 'g': 'Left Index', 'b': 'Left Index',
+  '6': 'Right Index', 'y': 'Right Index', 'h': 'Right Index', 'n': 'Right Index',
+  '7': 'Right Index', 'u': 'Right Index', 'j': 'Right Index', 'm': 'Right Index',
+  '8': 'Right Middle', 'i': 'Right Middle', 'k': 'Right Middle', ',': 'Right Middle',
+  '9': 'Right Ring', 'o': 'Right Ring', 'l': 'Right Ring', '.': 'Right Ring',
+  '0': 'Right Pinky', 'p': 'Right Pinky', ';': 'Right Pinky', '/': 'Right Pinky',
+  ' ': 'Thumbs'
+};
 
 export class TypingEngine {
   constructor(options = {}) {
@@ -26,7 +40,24 @@ export class TypingEngine {
     this.backspaces = 0;
     this.errorsMap = {};
 
-    // Segmenter for Unicode graphemes if supported
+    // Telemetry for Typing DNA
+    this.keystrokeTelemetry = [];
+    this.lastKeystrokeTime = null;
+    this.pausesCount = 0;
+    this.flightTimes = [];
+    this.fingerStats = {
+      'Left Pinky': { correct: 0, errors: 0 },
+      'Left Ring': { correct: 0, errors: 0 },
+      'Left Middle': { correct: 0, errors: 0 },
+      'Left Index': { correct: 0, errors: 0 },
+      'Right Index': { correct: 0, errors: 0 },
+      'Right Middle': { correct: 0, errors: 0 },
+      'Right Ring': { correct: 0, errors: 0 },
+      'Right Pinky': { correct: 0, errors: 0 },
+      'Thumbs': { correct: 0, errors: 0 },
+      'Unknown': { correct: 0, errors: 0 }
+    };
+
     this.segmenter = typeof Intl !== 'undefined' && Intl.Segmenter
       ? new Intl.Segmenter(this.language === 'ar' ? 'ar' : 'en', { granularity: 'grapheme' })
       : null;
@@ -35,19 +66,21 @@ export class TypingEngine {
       ? Array.from(this.segmenter.segment(this.text), s => s.segment)
       : Array.from(this.text);
 
-    this.typedHistory = []; // stores user inputs / actions
+    this.typedHistory = [];
   }
 
   start() {
     if (this.isStarted && !this.isPaused) return;
 
+    const now = Date.now();
     if (!this.isStarted) {
       this.isStarted = true;
-      this.startTime = Date.now();
+      this.startTime = now;
+      this.lastKeystrokeTime = now;
     } else if (this.isPaused) {
-      // Adjust start time for pause duration
-      const pauseDuration = Date.now() - this.pauseStartTime;
+      const pauseDuration = now - this.pauseStartTime;
       this.startTime += pauseDuration;
+      this.lastKeystrokeTime = now;
       this.isPaused = false;
     }
 
@@ -102,7 +135,18 @@ export class TypingEngine {
       this.start();
     }
 
+    const now = Date.now();
+    const flightTime = this.lastKeystrokeTime ? now - this.lastKeystrokeTime : 0;
+    if (flightTime > 1000) {
+      this.pausesCount++;
+    }
+    if (flightTime > 0 && flightTime < 2000) {
+      this.flightTimes.push(flightTime);
+    }
+    this.lastKeystrokeTime = now;
+
     const targetChar = this.graphemes[this.currentIndex];
+    const finger = FINGER_MAP_QWERTY[inputChar.toLowerCase()] || 'Unknown';
 
     if (inputChar === 'Backspace') {
       this.backspaces++;
@@ -114,7 +158,6 @@ export class TypingEngine {
     }
 
     if (!targetChar) {
-      // Extra characters typed beyond text length
       this.extraChars++;
       this.typedHistory.push({ char: inputChar, correct: false, extra: true });
       this.currentIndex++;
@@ -124,11 +167,20 @@ export class TypingEngine {
     const isCorrect = inputChar === targetChar;
     if (isCorrect) {
       this.correctChars++;
+      this.fingerStats[finger].correct++;
     } else {
       this.incorrectChars++;
-      // Track error by character
       this.errorsMap[targetChar] = (this.errorsMap[targetChar] || 0) + 1;
+      this.fingerStats[finger].errors++;
     }
+
+    this.keystrokeTelemetry.push({
+      char: inputChar,
+      target: targetChar,
+      correct: isCorrect,
+      flightTime,
+      finger
+    });
 
     this.typedHistory.push({ char: inputChar, target: targetChar, correct: isCorrect });
     this.currentIndex++;
@@ -142,7 +194,6 @@ export class TypingEngine {
 
   calculateWPM() {
     const minutes = Math.max((Date.now() - (this.startTime || Date.now())) / 60000, 0.001);
-    // Standard WPM formula: (correct characters / 5) / minutes
     const grossWPM = (this.correctChars / 5) / minutes;
     return Math.max(0, Math.round(grossWPM));
   }
@@ -155,13 +206,13 @@ export class TypingEngine {
   }
 
   getResults() {
-    const durationMinutes = Math.max((this.endTime ? this.endTime - (this.startTime || this.endTime) : Date.now() - (this.startTime || Date.now())) / 60000, 0.001);
-    const wpm = this.calculateWPM();
-    const accuracy = this.calculateAccuracy();
+    const avgFlightTime = this.flightTimes.length > 0
+      ? Math.round(this.flightTimes.reduce((a, b) => a + b, 0) / this.flightTimes.length)
+      : 0;
 
     return {
-      wpm,
-      accuracy,
+      wpm: this.calculateWPM(),
+      accuracy: this.calculateAccuracy(),
       correctChars: this.correctChars,
       incorrectChars: this.incorrectChars,
       extraChars: this.extraChars,
@@ -169,7 +220,14 @@ export class TypingEngine {
       backspaces: this.backspaces,
       timeElapsed: this.timeElapsed,
       errorsMap: this.errorsMap,
-      completionRate: Math.round((this.currentIndex / this.graphemes.length) * 100)
+      completionRate: Math.round((this.currentIndex / this.graphemes.length) * 100),
+      telemetry: {
+        hasTelemetry: true,
+        pausesCount: this.pausesCount,
+        avgFlightTime,
+        fingerStats: this.fingerStats,
+        keystrokeCount: this.keystrokeTelemetry.length
+      }
     };
   }
 

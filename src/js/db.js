@@ -1,9 +1,9 @@
 /**
- * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences (Updated for Phase 4)
+ * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences (Version 5 - Phase 1 Advanced)
  */
 
 const DB_NAME = 'HibarraTypelabDB';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 export class HibarraDB {
   static open() {
@@ -49,6 +49,12 @@ export class HibarraDB {
 
         if (!db.objectStoreNames.contains('achievements')) {
           db.createObjectStore('achievements', { keyPath: 'id' });
+        }
+
+        // Phase 1: Spaced Repetition & Drill Items
+        if (!db.objectStoreNames.contains('spaced_repetition')) {
+          const srStore = db.createObjectStore('spaced_repetition', { keyPath: 'id', autoIncrement: true });
+          srStore.createIndex('nextReview', 'nextReview', { unique: false });
         }
       };
     });
@@ -209,6 +215,29 @@ export class HibarraDB {
     });
   }
 
+  // Spaced Repetition items
+  static async getSpacedItems() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('spaced_repetition', 'readonly');
+      const store = transaction.objectStore('spaced_repetition');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async saveSpacedItem(item) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('spaced_repetition', 'readwrite');
+      const store = transaction.objectStore('spaced_repetition');
+      const request = store.put(item);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
   static getPreferences() {
     const defaultPrefs = {
       layout: 'qwerty',
@@ -246,7 +275,8 @@ export class HibarraDB {
       profile: await this.getProfile(),
       customTexts: await this.getCustomTexts(),
       userDocuments: await this.getUserDocuments(),
-      assessments: await this.getAssessments()
+      assessments: await this.getAssessments(),
+      spacedRepetition: await this.getSpacedItems()
     };
     return JSON.stringify(exportObj, null, 2);
   }

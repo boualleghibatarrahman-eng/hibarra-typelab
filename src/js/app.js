@@ -1,5 +1,5 @@
 /**
- * HIBARRA TYPELAB — Main Application Entry Point & Router (Phase 5 Final)
+ * HIBARRA TYPELAB — Main Application Entry Point & Router (Advanced Phase 1)
  */
 
 import { HibarraDB } from './db.js';
@@ -10,11 +10,12 @@ import { renderDocuments } from './documents.js';
 import { renderTouchAcademy } from './touch-academy.js';
 import { renderSpeedAcademy } from './speed-academy.js';
 import { renderAnalytics } from './analytics.js';
+import { renderTypingDNA } from './typing-dna.js';
 import { renderBaselineAssessment } from './assessment.js';
 
 class HibarraApp {
   async init() {
-    console.log('Initializing Hibarra Typelab Phase 5 (Final)...');
+    console.log('Initializing Hibarra Typelab Advanced Phase 1...');
 
     try {
       await HibarraDB.open();
@@ -88,6 +89,11 @@ class HibarraApp {
       case 'dashboard':
         if (titleEl) titleEl.textContent = 'Dashboard';
         await renderDashboard(container);
+        break;
+
+      case 'typing-dna':
+        if (titleEl) titleEl.textContent = 'Typing DNA & Intelligence';
+        await renderTypingDNA(container);
         break;
 
       case 'text-studio':
