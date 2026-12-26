@@ -12,6 +12,9 @@ import { renderSpeedAcademy } from './speed-academy.js';
 import { renderAnalytics } from './analytics.js';
 import { renderTypingDNA } from './typing-dna.js';
 import { renderBaselineAssessment } from './assessment.js';
+import { renderSkillTree } from './skill-tree.js';
+import { renderAdvancedLabs } from './advanced-labs.js';
+import { renderBenchmark } from './benchmark.js';
 
 class HibarraApp {
   async init() {
@@ -94,6 +97,21 @@ class HibarraApp {
       case 'typing-dna':
         if (titleEl) titleEl.textContent = 'Typing DNA & Intelligence';
         await renderTypingDNA(container);
+        break;
+
+      case 'skill-tree':
+        if (titleEl) titleEl.textContent = 'Interactive Skill Tree';
+        await renderSkillTree(container);
+        break;
+
+      case 'advanced-labs':
+        if (titleEl) titleEl.textContent = 'Advanced Training Labs';
+        renderAdvancedLabs(container);
+        break;
+
+      case 'benchmark':
+        if (titleEl) titleEl.textContent = 'Standardized Benchmark System';
+        await renderBenchmark(container);
         break;
 
       case 'text-studio':

@@ -3,7 +3,7 @@
  */
 
 const DB_NAME = 'HibarraTypelabDB';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 export class HibarraDB {
   static open() {
@@ -55,6 +55,13 @@ export class HibarraDB {
         if (!db.objectStoreNames.contains('spaced_repetition')) {
           const srStore = db.createObjectStore('spaced_repetition', { keyPath: 'id', autoIncrement: true });
           srStore.createIndex('nextReview', 'nextReview', { unique: false });
+        }
+
+        // Phase 2: Benchmark System
+        if (!db.objectStoreNames.contains('benchmarks')) {
+          const benchStore = db.createObjectStore('benchmarks', { keyPath: 'id', autoIncrement: true });
+          benchStore.createIndex('date', 'date', { unique: false });
+          benchStore.createIndex('testType', 'testType', { unique: false });
         }
       };
     });
@@ -233,6 +240,29 @@ export class HibarraDB {
       const transaction = db.transaction('spaced_repetition', 'readwrite');
       const store = transaction.objectStore('spaced_repetition');
       const request = store.put(item);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  // Phase 2: Benchmark System
+  static async addBenchmark(benchmark) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('benchmarks', 'readwrite');
+      const store = transaction.objectStore('benchmarks');
+      const request = store.add({ ...benchmark, date: new Date().toISOString() });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async getBenchmarks() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('benchmarks', 'readonly');
+      const store = transaction.objectStore('benchmarks');
+      const request = store.getAll();
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
