@@ -1,9 +1,9 @@
 /**
- * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences
+ * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences (Updated for Phase 2)
  */
 
 const DB_NAME = 'HibarraTypelabDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export class HibarraDB {
   static open() {
@@ -41,6 +41,11 @@ export class HibarraDB {
           textStore.createIndex('title', 'title', { unique: false });
         }
 
+        // Code Exercises store
+        if (!db.objectStoreNames.contains('code_exercises')) {
+          db.createObjectStore('code_exercises', { keyPath: 'id', autoIncrement: true });
+        }
+
         // Achievements store
         if (!db.objectStoreNames.contains('achievements')) {
           db.createObjectStore('achievements', { keyPath: 'id' });
@@ -59,7 +64,6 @@ export class HibarraDB {
 
       request.onsuccess = () => {
         if (!request.result) {
-          // Default initial profile
           const defaultProfile = {
             key: 'profile',
             name: 'Typist',
@@ -118,6 +122,40 @@ export class HibarraDB {
     });
   }
 
+  // --- Custom Texts ---
+  static async getCustomTexts() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('custom_texts', 'readonly');
+      const store = transaction.objectStore('custom_texts');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async addCustomText(textObj) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('custom_texts', 'readwrite');
+      const store = transaction.objectStore('custom_texts');
+      const request = store.add(textObj);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async deleteCustomText(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('custom_texts', 'readwrite');
+      const store = transaction.objectStore('custom_texts');
+      const request = store.delete(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
   // --- LocalStorage Preferences ---
   static getPreferences() {
     const defaultPrefs = {
@@ -154,7 +192,8 @@ export class HibarraDB {
       exportDate: new Date().toISOString(),
       preferences: this.getPreferences(),
       sessions: await this.getAllSessions(),
-      profile: await this.getProfile()
+      profile: await this.getProfile(),
+      customTexts: await this.getCustomTexts()
     };
     return JSON.stringify(exportObj, null, 2);
   }
@@ -167,7 +206,6 @@ export class HibarraDB {
       }
       const db = await this.open();
 
-      // Save profile
       await new Promise((resolve, reject) => {
         const tx = db.transaction('user_profile', 'readwrite');
         tx.objectStore('user_profile').put(data.profile);
@@ -175,12 +213,21 @@ export class HibarraDB {
         tx.onerror = () => reject(tx.error);
       });
 
-      // Save sessions
       if (data.sessions.length > 0) {
         await new Promise((resolve, reject) => {
           const tx = db.transaction('sessions', 'readwrite');
           const store = tx.objectStore('sessions');
           data.sessions.forEach(s => store.put(s));
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      if (data.customTexts && data.customTexts.length > 0) {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('custom_texts', 'readwrite');
+          const store = tx.objectStore('custom_texts');
+          data.customTexts.forEach(t => store.put(t));
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error);
         });
