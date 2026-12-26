@@ -1,7 +1,7 @@
 # HIBARRA TYPELAB — Application Guide & Documentation
 
 **Your 365-Day Typing Evolution**  
-*Complete User & Developer Guide (Updated for Advanced Evolution Phase 3)*
+*Complete User & Developer Guide (Updated for Advanced Evolution Phase 4 - Final)*
 
 ---
 
@@ -47,7 +47,9 @@ hibarra-typelab/
 │       ├── advanced-labs.js  # Phase 2: 7 Advanced Training Labs
 │       ├── benchmark.js      # Phase 2: Standardized Benchmark System
 │       ├── advanced-analytics.js # Phase 3: Advanced Performance Analytics & Forecast
-│       └── data-science.js   # Phase 3: Data Science Corner & Local Statistics
+│       ├── data-science.js   # Phase 3: Data Science Corner & Local Statistics
+│       ├── workspace.js      # Phase 4: Personal Workspace Customization
+│       └── learning-intelligence.js # Phase 4: Learning Intelligence Hub & Reports
 ├── index.html                # Main entry HTML file
 ├── manifest.json             # PWA web manifest
 ├── sw.js                     # Service Worker for offline caching
@@ -85,10 +87,16 @@ hibarra-typelab/
 ### F. Data Science Corner (Phase 3)
 - **What it does**: Provides CSV export for sessions, telemetry, and benchmarks with clean schemas. Computes local statistics (mean, median, standard deviation, distribution buckets, and duration-performance correlation) with safe handling for small datasets.
 
+### G. Personal Workspace Customization (Phase 4)
+- **What it does**: Allows users to configure dashboard widget visibility, UI density (comfortable vs. compact), and default landing view. All preferences persist offline in LocalStorage with safe factory reset.
+
+### H. Learning Intelligence Hub & Annual Report (Phase 4)
+- **What it does**: Features deterministic curriculum generation based on error intelligence, monthly learning plans, goal engineering with live progress tracking, a training journal, milestone timeline, and a printable Annual Evolution Report.
+
 ---
 
-## 5. Data & Persistence (IndexedDB v6)
-- **IndexedDB Version 6**: Manages object stores for `sessions`, `user_profile`, `mistakes`, `custom_texts`, `user_documents`, `assessments`, `achievements`, `spaced_repetition`, and `benchmarks`. Safe migration preserves all prior data and preferences.
+## 5. Data & Persistence (IndexedDB v7)
+- **IndexedDB Version 7**: Manages object stores for `sessions`, `user_profile`, `mistakes`, `custom_texts`, `code_exercises`, `user_documents`, `assessments`, `achievements`, `spaced_repetition`, `benchmarks`, `goals`, `journal_entries`, `curriculum_plans`, and `milestones`. Safe migration preserves all prior data and preferences.
 - **LocalStorage**: Stores user preferences (`hibarra_prefs`).
 - **JSON Export/Import**: Full backup and restore capabilities.
 - **PWA**: Offline-first service worker caching.

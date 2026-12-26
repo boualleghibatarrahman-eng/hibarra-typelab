@@ -3,7 +3,7 @@
  */
 
 const DB_NAME = 'HibarraTypelabDB';
-const DB_VERSION = 6;
+const DB_VERSION = 7;
 
 export class HibarraDB {
   static open() {
@@ -62,6 +62,20 @@ export class HibarraDB {
           const benchStore = db.createObjectStore('benchmarks', { keyPath: 'id', autoIncrement: true });
           benchStore.createIndex('date', 'date', { unique: false });
           benchStore.createIndex('testType', 'testType', { unique: false });
+        }
+
+        // Phase 4: Personal Workspace & Learning Intelligence
+        if (!db.objectStoreNames.contains('goals')) {
+          db.createObjectStore('goals', { keyPath: 'id', autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains('journal_entries')) {
+          db.createObjectStore('journal_entries', { keyPath: 'id', autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains('curriculum_plans')) {
+          db.createObjectStore('curriculum_plans', { keyPath: 'id', autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains('milestones')) {
+          db.createObjectStore('milestones', { keyPath: 'id', autoIncrement: true });
         }
       };
     });
@@ -263,6 +277,117 @@ export class HibarraDB {
       const transaction = db.transaction('benchmarks', 'readonly');
       const store = transaction.objectStore('benchmarks');
       const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  // Phase 4: Goals, Journal, Curriculum, Milestones
+  static async getGoals() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('goals', 'readonly');
+      const store = transaction.objectStore('goals');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async saveGoal(goal) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('goals', 'readwrite');
+      const store = transaction.objectStore('goals');
+      const request = store.put(goal);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async deleteGoal(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('goals', 'readwrite');
+      const store = transaction.objectStore('goals');
+      const request = store.delete(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async getJournalEntries() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('journal_entries', 'readonly');
+      const store = transaction.objectStore('journal_entries');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async saveJournalEntry(entry) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('journal_entries', 'readwrite');
+      const store = transaction.objectStore('journal_entries');
+      const request = store.put({ ...entry, date: entry.date || new Date().toISOString() });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async deleteJournalEntry(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('journal_entries', 'readwrite');
+      const store = transaction.objectStore('journal_entries');
+      const request = store.delete(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async getCurriculumPlans() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('curriculum_plans', 'readonly');
+      const store = transaction.objectStore('curriculum_plans');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async saveCurriculumPlan(plan) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('curriculum_plans', 'readwrite');
+      const store = transaction.objectStore('curriculum_plans');
+      const request = store.put(plan);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async getMilestones() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('milestones', 'readonly');
+      const store = transaction.objectStore('milestones');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async saveMilestone(milestone) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('milestones', 'readwrite');
+      const store = transaction.objectStore('milestones');
+      const request = store.put({ ...milestone, date: milestone.date || new Date().toISOString() });
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });

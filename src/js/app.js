@@ -17,6 +17,8 @@ import { renderAdvancedLabs } from './advanced-labs.js';
 import { renderBenchmark } from './benchmark.js';
 import { renderAdvancedAnalytics } from './advanced-analytics.js';
 import { renderDataScienceCorner } from './data-science.js';
+import { renderLearningIntelligence } from './learning-intelligence.js';
+import { renderWorkspaceSettings } from './workspace.js';
 
 class HibarraApp {
   async init() {
@@ -154,6 +156,16 @@ class HibarraApp {
       case 'data-science':
         if (titleEl) titleEl.textContent = 'Data Science Corner';
         await renderDataScienceCorner(container);
+        break;
+
+      case 'learning-intelligence':
+        if (titleEl) titleEl.textContent = 'Learning Intelligence Hub';
+        await renderLearningIntelligence(container);
+        break;
+
+      case 'workspace':
+        if (titleEl) titleEl.textContent = 'Personal Workspace Customization';
+        renderWorkspaceSettings(container);
         break;
 
       case 'settings':
