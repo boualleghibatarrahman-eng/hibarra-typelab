@@ -1,9 +1,9 @@
 /**
- * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences (Updated for Phase 3 - Documents)
+ * HIBARRA TYPELAB — IndexedDB Storage Layer & Preferences (Updated for Phase 4)
  */
 
 const DB_NAME = 'HibarraTypelabDB';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 export class HibarraDB {
   static open() {
@@ -16,7 +16,6 @@ export class HibarraDB {
       request.onupgradeneeded = (event) => {
         const db = event.target.result;
 
-        // Sessions store
         if (!db.objectStoreNames.contains('sessions')) {
           const sessionStore = db.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true });
           sessionStore.createIndex('date', 'date', { unique: false });
@@ -24,35 +23,30 @@ export class HibarraDB {
           sessionStore.createIndex('language', 'language', { unique: false });
         }
 
-        // User Profile store
         if (!db.objectStoreNames.contains('user_profile')) {
           db.createObjectStore('user_profile', { keyPath: 'key' });
         }
 
-        // Mistakes / Heatmap store
         if (!db.objectStoreNames.contains('mistakes')) {
-          const mistakeStore = db.createObjectStore('mistakes', { keyPath: 'char' });
-          mistakeStore.createIndex('count', 'count', { unique: false });
+          db.createObjectStore('mistakes', { keyPath: 'char' });
         }
 
-        // Custom Texts store
         if (!db.objectStoreNames.contains('custom_texts')) {
-          const textStore = db.createObjectStore('custom_texts', { keyPath: 'id', autoIncrement: true });
-          textStore.createIndex('title', 'title', { unique: false });
+          db.createObjectStore('custom_texts', { keyPath: 'id', autoIncrement: true });
         }
 
-        // Code Exercises store
         if (!db.objectStoreNames.contains('code_exercises')) {
           db.createObjectStore('code_exercises', { keyPath: 'id', autoIncrement: true });
         }
 
-        // User Documents store (Lab C)
         if (!db.objectStoreNames.contains('user_documents')) {
-          const docStore = db.createObjectStore('user_documents', { keyPath: 'id', autoIncrement: true });
-          docStore.createIndex('name', 'name', { unique: false });
+          db.createObjectStore('user_documents', { keyPath: 'id', autoIncrement: true });
         }
 
-        // Achievements store
+        if (!db.objectStoreNames.contains('assessments')) {
+          db.createObjectStore('assessments', { keyPath: 'id', autoIncrement: true });
+        }
+
         if (!db.objectStoreNames.contains('achievements')) {
           db.createObjectStore('achievements', { keyPath: 'id' });
         }
@@ -60,7 +54,6 @@ export class HibarraDB {
     });
   }
 
-  // --- Profile & Stats ---
   static async getProfile() {
     const db = await this.open();
     return new Promise((resolve, reject) => {
@@ -74,12 +67,13 @@ export class HibarraDB {
             key: 'profile',
             name: 'Typist',
             currentLevel: 'The Beginner',
+            currentWPM: 0,
             currentDay: 1,
             startDate: new Date().toISOString(),
             baselineCompleted: false,
             baselineMetrics: null,
             streak: 0,
-            lastActiveDate: null
+            layout: 'qwerty'
           };
           this.saveProfile(defaultProfile).then(() => resolve(defaultProfile));
         } else {
@@ -101,7 +95,6 @@ export class HibarraDB {
     });
   }
 
-  // --- Sessions ---
   static async addSession(sessionData) {
     const db = await this.open();
     return new Promise((resolve, reject) => {
@@ -128,7 +121,6 @@ export class HibarraDB {
     });
   }
 
-  // --- Custom Texts ---
   static async getCustomTexts() {
     const db = await this.open();
     return new Promise((resolve, reject) => {
@@ -162,7 +154,6 @@ export class HibarraDB {
     });
   }
 
-  // --- User Documents (Lab C) ---
   static async getUserDocuments() {
     const db = await this.open();
     return new Promise((resolve, reject) => {
@@ -196,7 +187,28 @@ export class HibarraDB {
     });
   }
 
-  // --- LocalStorage Preferences ---
+  static async saveAssessment(assessment) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('assessments', 'readwrite');
+      const store = transaction.objectStore('assessments');
+      const request = store.add({ ...assessment, date: new Date().toISOString() });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  static async getAssessments() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('assessments', 'readonly');
+      const store = transaction.objectStore('assessments');
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
   static getPreferences() {
     const defaultPrefs = {
       layout: 'qwerty',
@@ -224,7 +236,6 @@ export class HibarraDB {
     }
   }
 
-  // --- JSON Export / Import Helpers ---
   static async exportData() {
     const db = await this.open();
     const exportObj = {
@@ -234,7 +245,8 @@ export class HibarraDB {
       sessions: await this.getAllSessions(),
       profile: await this.getProfile(),
       customTexts: await this.getCustomTexts(),
-      userDocuments: await this.getUserDocuments()
+      userDocuments: await this.getUserDocuments(),
+      assessments: await this.getAssessments()
     };
     return JSON.stringify(exportObj, null, 2);
   }
@@ -264,11 +276,11 @@ export class HibarraDB {
         });
       }
 
-      if (data.userDocuments && data.userDocuments.length > 0) {
+      if (data.assessments && data.assessments.length > 0) {
         await new Promise((resolve, reject) => {
-          const tx = db.transaction('user_documents', 'readwrite');
-          const store = tx.objectStore('user_documents');
-          data.userDocuments.forEach(d => store.put(d));
+          const tx = db.transaction('assessments', 'readwrite');
+          const store = tx.objectStore('assessments');
+          data.assessments.forEach(a => store.put(a));
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error);
         });

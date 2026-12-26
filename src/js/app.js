@@ -1,5 +1,5 @@
 /**
- * HIBARRA TYPELAB — Main Application Entry Point & Router (Phase 3)
+ * HIBARRA TYPELAB — Main Application Entry Point & Router (Phase 4)
  */
 
 import { HibarraDB } from './db.js';
@@ -7,15 +7,29 @@ import { renderDashboard } from './dashboard.js';
 import { renderTextStudio } from './text-studio.js';
 import { renderCodeStudio } from './code-studio.js';
 import { renderDocuments } from './documents.js';
+import { renderTouchAcademy } from './touch-academy.js';
+import { renderSpeedAcademy } from './speed-academy.js';
+import { renderBaselineAssessment } from './assessment.js';
 
 class HibarraApp {
   async init() {
-    console.log('Initializing Hibarra Typelab Phase 3...');
+    console.log('Initializing Hibarra Typelab Phase 4...');
 
     try {
       await HibarraDB.open();
       const profile = await HibarraDB.getProfile();
       this.updateSidebarUser(profile);
+
+      if (!profile.baselineCompleted) {
+        // If first visit, launch baseline assessment
+        const container = document.getElementById('view-container');
+        document.getElementById('view-title').textContent = 'Baseline Assessment';
+        renderBaselineAssessment(container, () => {
+          window.location.hash = '#dashboard';
+          this.handleRoute();
+        });
+        return;
+      }
     } catch (e) {
       console.error('Failed to initialize IndexedDB:', e);
     }
@@ -93,12 +107,12 @@ class HibarraApp {
 
       case 'touch-academy':
         if (titleEl) titleEl.textContent = 'Touch Typing Academy';
-        this.renderTouchAcademyPlaceholder(container);
+        renderTouchAcademy(container);
         break;
 
       case 'speed-academy':
         if (titleEl) titleEl.textContent = 'Speed Typing Academy';
-        this.renderSpeedAcademyPlaceholder(container);
+        renderSpeedAcademy(container);
         break;
 
       case 'analytics':
@@ -115,24 +129,6 @@ class HibarraApp {
         window.location.hash = '#dashboard';
         break;
     }
-  }
-
-  renderTouchAcademyPlaceholder(container) {
-    container.innerHTML = `
-      <div class="card">
-        <h3>Touch Typing Academy</h3>
-        <p style="color: var(--gray-text); margin-bottom: 20px;">Structured ten-finger touch typing course with an interactive keyboard simulator.</p>
-      </div>
-    `;
-  }
-
-  renderSpeedAcademyPlaceholder(container) {
-    container.innerHTML = `
-      <div class="card">
-        <h3>Speed Typing Academy</h3>
-        <p style="color: var(--gray-text); margin-bottom: 20px;">High-intensity speed and endurance challenges.</p>
-      </div>
-    `;
   }
 
   renderAnalyticsPlaceholder(container) {
@@ -152,6 +148,7 @@ class HibarraApp {
         <div style="display: flex; gap: 12px;">
           <button class="btn btn-secondary" id="export-btn">Export JSON Backup</button>
           <button class="btn btn-secondary" id="import-btn">Import JSON Backup</button>
+          <button class="btn btn-accent" id="reassessment-btn">Retake Baseline Assessment</button>
         </div>
       </div>
     `;
@@ -165,6 +162,14 @@ class HibarraApp {
       a.download = `hibarra-typelab-backup-${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('reassessment-btn')?.addEventListener('click', () => {
+      document.getElementById('view-title').textContent = 'Baseline Assessment';
+      renderBaselineAssessment(container, () => {
+        window.location.hash = '#dashboard';
+        this.handleRoute();
+      });
     });
   }
 }
