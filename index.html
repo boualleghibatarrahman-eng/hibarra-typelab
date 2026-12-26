@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HIBARRA TYPELAB — Your 365-Day Typing Evolution</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#34445A" />
   <link rel="stylesheet" href="/src/css/style.css" />
   <!-- Prism.js CSS for Code Studio -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
@@ -88,19 +90,24 @@
 
       <!-- View Container -->
       <div class="view-container" id="view-container">
-        <!-- Views will be dynamically injected here -->
+        <!-- Views injected dynamically -->
       </div>
     </main>
   </div>
 
   <!-- Modal Container -->
   <div class="modal-overlay" id="modal-overlay" style="display: none;">
-    <div class="modal-card" id="modal-card">
-      <!-- Modal content inserted dynamically -->
-    </div>
+    <div class="modal-card" id="modal-card"></div>
   </div>
 
-  <!-- App Entry Script -->
+  <!-- App Entry & SW Registration -->
   <script type="module" src="/src/js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
 </body>
 </html>

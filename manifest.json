@@ -1,0 +1,16 @@
+{
+  "name": "Hibarra Typelab",
+  "short_name": "Typelab",
+  "description": "Your 365-Day Typing Evolution",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EAE5F7",
+  "theme_color": "#34445A",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

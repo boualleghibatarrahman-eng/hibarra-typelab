@@ -1,5 +1,5 @@
 /**
- * HIBARRA TYPELAB — Main Application Entry Point & Router (Phase 4)
+ * HIBARRA TYPELAB — Main Application Entry Point & Router (Phase 5 Final)
  */
 
 import { HibarraDB } from './db.js';
@@ -9,11 +9,12 @@ import { renderCodeStudio } from './code-studio.js';
 import { renderDocuments } from './documents.js';
 import { renderTouchAcademy } from './touch-academy.js';
 import { renderSpeedAcademy } from './speed-academy.js';
+import { renderAnalytics } from './analytics.js';
 import { renderBaselineAssessment } from './assessment.js';
 
 class HibarraApp {
   async init() {
-    console.log('Initializing Hibarra Typelab Phase 4...');
+    console.log('Initializing Hibarra Typelab Phase 5 (Final)...');
 
     try {
       await HibarraDB.open();
@@ -21,7 +22,6 @@ class HibarraApp {
       this.updateSidebarUser(profile);
 
       if (!profile.baselineCompleted) {
-        // If first visit, launch baseline assessment
         const container = document.getElementById('view-container');
         document.getElementById('view-title').textContent = 'Baseline Assessment';
         renderBaselineAssessment(container, () => {
@@ -117,12 +117,12 @@ class HibarraApp {
 
       case 'analytics':
         if (titleEl) titleEl.textContent = 'Analytics & Performance Center';
-        this.renderAnalyticsPlaceholder(container);
+        await renderAnalytics(container);
         break;
 
       case 'settings':
         if (titleEl) titleEl.textContent = 'Settings & Data Backup';
-        this.renderSettingsPlaceholder(container);
+        this.renderSettingsView(container);
         break;
 
       default:
@@ -131,29 +131,21 @@ class HibarraApp {
     }
   }
 
-  renderAnalyticsPlaceholder(container) {
+  renderSettingsView(container) {
     container.innerHTML = `
-      <div class="card">
-        <h3>Analytics & Performance Center</h3>
-        <p style="color: var(--gray-text); margin-bottom: 20px;">Comprehensive personal performance metrics, weekly/monthly charts, and mistake analysis.</p>
-      </div>
-    `;
-  }
-
-  renderSettingsPlaceholder(container) {
-    container.innerHTML = `
-      <div class="card">
-        <h3>Settings & Data Management</h3>
-        <p style="color: var(--gray-text); margin-bottom: 20px;">Manage keyboard layouts, language preferences, theme settings, and JSON backups.</p>
-        <div style="display: flex; gap: 12px;">
-          <button class="btn btn-secondary" id="export-btn">Export JSON Backup</button>
-          <button class="btn btn-secondary" id="import-btn">Import JSON Backup</button>
-          <button class="btn btn-accent" id="reassessment-btn">Retake Baseline Assessment</button>
+      <div class="card" style="margin-bottom: 24px;">
+        <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">Settings & Data Management</h3>
+        <p style="color: var(--gray-text); font-size: 14px; margin-bottom: 20px;">Manage your local preferences, export/import JSON backups, or clear local data safely.</p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="btn btn-primary" id="export-json-btn">Export JSON Backup</button>
+          <button class="btn btn-secondary" id="import-json-btn">Import JSON Backup</button>
+          <button class="btn btn-secondary" id="retake-assessment-btn" style="border-color: var(--error-red); color: var(--error-red);">Retake Baseline Assessment</button>
         </div>
+        <input type="file" id="import-file-input" accept=".json" style="display: none;" />
       </div>
     `;
 
-    document.getElementById('export-btn')?.addEventListener('click', async () => {
+    document.getElementById('export-json-btn').addEventListener('click', async () => {
       const json = await HibarraDB.exportData();
       const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -164,12 +156,30 @@ class HibarraApp {
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById('reassessment-btn')?.addEventListener('click', () => {
-      document.getElementById('view-title').textContent = 'Baseline Assessment';
-      renderBaselineAssessment(container, () => {
-        window.location.hash = '#dashboard';
-        this.handleRoute();
-      });
+    const fileInput = document.getElementById('import-file-input');
+    document.getElementById('import-json-btn').addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const success = await HibarraDB.importData(text);
+      if (success) {
+        alert('Data imported successfully! Reloading...');
+        window.location.reload();
+      } else {
+        alert('Failed to import backup. Please check file format.');
+      }
+    });
+
+    document.getElementById('retake-assessment-btn').addEventListener('click', () => {
+      if (confirm('Are you sure you want to retake the baseline assessment?')) {
+        document.getElementById('view-title').textContent = 'Baseline Assessment';
+        renderBaselineAssessment(container, () => {
+          window.location.hash = '#dashboard';
+          this.handleRoute();
+        });
+      }
     });
   }
 }
